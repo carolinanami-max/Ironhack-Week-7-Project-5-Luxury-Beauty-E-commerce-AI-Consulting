@@ -201,7 +201,7 @@ def run_evaluation():
     }
     os.makedirs("evaluation", exist_ok=True)
     with open("evaluation/evaluation_results.json", "w") as f:
-        json.dump(results_json, f, indent=2)
+        json.dump(results_json, f, indent=2, default=lambda x: int(x) if hasattr(x, 'item') else str(x))
 
     df.to_csv("evaluation/evaluation_scores.csv", index=False)
 

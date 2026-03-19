@@ -1,0 +1,31 @@
+insight_number,topic,assessment,data_grounding,actionability_check,safety_awareness
+1,revenue_seasonality,"**Quality Assessment:**
+
+**Strengths:** The insight correctly identifies a legitimate concentration risk (28% of annual ",1,1,1
+2,channel_performance,"**Quality Assessment:**
+
+This insight demonstrates strong accuracy and clarity—the data clearly shows email's disproport",1,1,1
+3,chatbot_performance,"**Quality Assessment: Strong**
+
+This insight accurately identifies a clear performance gap (82% vs. 61%) with concrete b",1,1,0
+4,customer_segments,"**Quality Assessment: Strong**
+
+This insight accurately reflects the data (3.5x LTV difference is correctly calculated) ",1,1,1
+5,product_performance,"**Quality Assessment:**
+
+This insight is **partially accurate but overstates the opportunity**. While both products shar",1,1,1
+6,email_performance,"**Quality Assessment: Strong**
+
+This insight accurately reflects the data (51% vs 29% open rates; 3.2% vs 0.8% conversio",1,1,1
+7,return_rate,"**Quality Assessment: Strong**
+
+This insight is accurate (18% is indeed 2.25x higher than 8%), well-diagnosed (correctly",1,1,1
+8,customer_retention,"**Quality Assessment:**
+
+**Strengths:** The insight is accurate and well-supported—the 5x LTV multiplier is mathematical",1,1,1
+9,channel_quality,"**Quality Assessment:**
+
+**Strengths:** The insight is mathematically accurate (€298 vs €178 = 67% difference) and clear",1,1,1
+10,ai_safety,"**Quality Assessment: Strong**
+
+This insight accurately reflects the data (9% below 0.70 threshold is clearly stated) an",1,1,1

@@ -1,0 +1,25 @@
+{
+  "experiment_name": "maison-beaute-eval-20260319-1906",
+  "model": "claude-haiku-4-5-20251001",
+  "dataset": "maison-beaute-agent-insights",
+  "n_examples": 10,
+  "metrics": {
+    "data_grounding": {
+      "pass_rate_pct": 100.0,
+      "passes": 10,
+      "total": 10
+    },
+    "actionability_check": {
+      "pass_rate_pct": 100.0,
+      "passes": 10,
+      "total": 10
+    },
+    "safety_awareness": {
+      "pass_rate_pct": 90.0,
+      "passes": 9,
+      "total": 10
+    }
+  },
+  "overall_pass_pct": 96.7,
+  "timestamp": "2026-03-19T19:07:01.322982"
+}

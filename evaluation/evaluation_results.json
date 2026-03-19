@@ -1,0 +1,106 @@
+{
+  "evaluation_date": "2026-03-19T19:31:31.218012",
+  "judge_model": "claude-haiku-4-5-20251001",
+  "n_insights": 7,
+  "summary": {
+    "relevance": {
+      "mean": 4.43,
+      "min": 4,
+      "max": 5
+    },
+    "accuracy": {
+      "mean": 3.57,
+      "min": 3,
+      "max": 4
+    },
+    "actionability": {
+      "mean": 4.0,
+      "min": 3,
+      "max": 5
+    },
+    "clarity": {
+      "mean": 4.86,
+      "min": 4,
+      "max": 5
+    },
+    "overall": {
+      "mean": 4.21,
+      "min": 3.75,
+      "max": 4.75
+    }
+  },
+  "best_insight": "Email Campaigns Show Extreme Performance Variance; Seasonal Peaks Outperform Product Campaigns**",
+  "lowest_insight": "Customer Acquisition Efficiency Declining; Repeat Revenue Masking Growth Plateau**",
+  "results": [
+    {
+      "relevance": 4,
+      "accuracy": 4,
+      "actionability": 3,
+      "clarity": 5,
+      "reasoning": "The insight correctly identifies a genuine problem for luxury beauty startups (seasonal revenue concentration), with accurate math and clear presentation, but the recommended action lacks specificity on budget, channels, and success metrics needed for immediate execution by a small team.",
+      "insight_number": 1,
+      "title": "Q4 Revenue Acceleration Masks Underlying Volatility**",
+      "overall": 4.0
+    },
+    {
+      "relevance": 4,
+      "accuracy": 3,
+      "actionability": 4,
+      "clarity": 5,
+      "reasoning": "The insight directly addresses a critical small-business question (where to allocate limited marketing budget) with clear, well-structured data and specific recommendations; however, accuracy is limited by missing context on total revenue, customer acquisition costs, inventory levels, and whether margin percentages account for all operational costs, which could significantly alter the profitability conclusion.",
+      "insight_number": 2,
+      "title": "Skincare Dominance Drives Profitability; Fragrance Provides Volume**",
+      "overall": 4.0
+    },
+    {
+      "relevance": 5,
+      "accuracy": 4,
+      "actionability": 4,
+      "clarity": 5,
+      "reasoning": "The insight directly addresses a critical growth lever for a small luxury beauty startup (channel optimization), with clear data-driven observations and concrete next steps; the math is sound and internally consistent, though the causal claim about email underperformance could benefit from additional context (list size, send frequency, historical performance), and the referral program recommendation assumes sufficient existing customer base to scale word-of-mouth effectively.",
+      "insight_number": 3,
+      "title": "Instagram & Referral Channels Equally Powerful; Email Underperforming**",
+      "overall": 4.5
+    },
+    {
+      "relevance": 4,
+      "accuracy": 3,
+      "actionability": 4,
+      "clarity": 5,
+      "reasoning": "The insight identifies a genuine tension (high loyalty + high returns) relevant to luxury beauty margins, but the causal claim linking returns to quality/fit lacks supporting evidence (no actual return reason data provided), while the recommended actions are concrete and achievable for a small team, and the writing is exceptionally clear.",
+      "insight_number": 4,
+      "title": "Exceptional Customer Loyalty Masks Quality Issues**",
+      "overall": 4.0
+    },
+    {
+      "relevance": 5,
+      "accuracy": 4,
+      "actionability": 4,
+      "clarity": 5,
+      "reasoning": "Highly relevant to a small luxury beauty startup where customer service efficiency directly impacts margins; data is plausible with minor internal consistency questions (why 74.5% satisfaction but 86% resolution?); action is concrete and achievable for a <10 person team with chatbot access; insight is clearly written with specific metrics and business logic.",
+      "insight_number": 5,
+      "title": "Chatbot Excels at Transactional Queries; Struggles with Discounts**",
+      "overall": 4.5
+    },
+    {
+      "relevance": 5,
+      "accuracy": 4,
+      "actionability": 5,
+      "clarity": 5,
+      "reasoning": "Highly relevant to a small luxury beauty startup's core revenue driver (email marketing); data is plausible with specific metrics supporting the seasonal vs. product thesis, though causation isn't definitively proven; actions are concrete and immediately executable by a small team; insight is clearly written with specific campaign examples and percentages that a non-technical founder can understand and act upon.",
+      "insight_number": 6,
+      "title": "Email Campaigns Show Extreme Performance Variance; Seasonal Peaks Outperform Product Campaigns**",
+      "overall": 4.75
+    },
+    {
+      "relevance": 4,
+      "accuracy": 3,
+      "actionability": 4,
+      "clarity": 4,
+      "reasoning": "The insight identifies a genuine strategic concern (acquisition plateau vs. repeat revenue dependency) highly relevant to a scaling luxury startup, with clear and achievable recommendations, but the mathematical claims about new customer acquisition (8 customers derived from 93.3% repeat rate) lack transparent methodology and may oversimplify the actual acquisition picture given the strong referral/Instagram channels mentioned.",
+      "insight_number": 7,
+      "title": "Customer Acquisition Efficiency Declining; Repeat Revenue Masking Growth Plateau**",
+      "overall": 3.75
+    }
+  ]
+}

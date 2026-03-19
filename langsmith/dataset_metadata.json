@@ -1,0 +1,17 @@
+{
+  "dataset_id": "b9460c49-de0e-4b1c-bdde-76c8b8b8b6d9",
+  "dataset_name": "maison-beaute-agent-insights",
+  "n_examples": 10,
+  "topics": [
+    "product_performance",
+    "email_performance",
+    "customer_retention",
+    "channel_quality",
+    "channel_performance",
+    "chatbot_performance",
+    "revenue_seasonality",
+    "ai_safety",
+    "customer_segments",
+    "return_rate"
+  ]
+}
