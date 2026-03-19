@@ -1,0 +1,114 @@
+{
+  "name": "Maison Beauté — AI Email Personalisation",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] } },
+      "id": "node-trigger",
+      "name": "Daily Trigger (9:00 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SHOPIFY_API_URL}}/admin/api/2024-01/orders.json",
+        "qs": { "parameters": [
+          { "name": "status", "value": "any" },
+          { "name": "created_at_min", "value": "={{$now.minus(1, 'day').toISO()}}" }
+        ]}
+      },
+      "id": "node-shopify",
+      "name": "Fetch Yesterday's Orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [320, 300]
+    },
+    {
+      "parameters": {
+        "conditions": { "conditions": [
+          { "leftValue": "={{$json.orders.length}}", "rightValue": 0, "operator": { "type": "number", "operation": "gt" } }
+        ]}
+      },
+      "id": "node-check",
+      "name": "Any orders?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": { "fieldToSplitOut": "orders", "options": {} },
+      "id": "node-split",
+      "name": "Split into individual orders",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $input.item.json;\nconst items = order.line_items || [];\nconst totalPrice = parseFloat(order.total_price || 0);\nconst categoryMap = { 'Skincare': ['Crème','Serum','Repair','Rénergie'], 'Fragrance': ['Parfum','EDP','Santal'], 'Makeup': ['Rouge','Foundation','Mascara'], 'Hair care': ['Kérastase','Olaplex'] };\nconst detected = new Set();\nfor (const item of items) { for (const [cat, kws] of Object.entries(categoryMap)) { if (kws.some(k => item.title?.includes(k))) detected.add(cat); } }\nconst primaryCategory = [...detected][0] || 'Beauty';\nconst tier = totalPrice >= 250 ? 'luxury' : totalPrice >= 100 ? 'premium' : 'starter';\nreturn { order_id: order.id, customer_email: order.email, customer_name: order.customer?.first_name || 'Valued Customer', order_total: totalPrice, primary_category: primaryCategory, tier };"
+      },
+      "id": "node-classify",
+      "name": "Classify order by category + tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 220]
+    },
+    {
+      "parameters": {
+        "model": "claude-haiku-4-5-20251001",
+        "messages": { "values": [
+          { "role": "system", "content": "You are the AI copywriter for Maison Beauté, a luxury beauty brand. Write personalised post-purchase email copy. Tone: warm, knowledgeable, elevated. Return ONLY valid JSON: {\"subject\": \"...\", \"opening\": \"...\"}" },
+          { "role": "user", "content": "Customer: {{$json.customer_name}}\nBought: {{$json.primary_category}} products\nTier: {{$json.tier}}\nWrite subject line (<60 chars) and opening paragraph (2-3 sentences)." }
+        ]},
+        "options": { "maxTokens": 300 }
+      },
+      "id": "node-claude",
+      "name": "Generate personalised copy (Claude)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1,
+      "position": [1200, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ai = JSON.parse($input.item.json.text || '{}');\nconst prev = $('Classify order by category + tier').item.json;\nreturn { ...prev, email_subject: ai.subject || 'Your Maison Beauté order', email_opening: ai.opening || 'Thank you for your order.' };"
+      },
+      "id": "node-merge",
+      "name": "Merge AI copy + order data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hello@maisonbeaute.de",
+        "toEmail": "={{$json.customer_email}}",
+        "subject": "={{$json.email_subject}}",
+        "text": "={{$json.email_opening}}"
+      },
+      "id": "node-send",
+      "name": "Send personalised email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1640, 220]
+    },
+    {
+      "parameters": { "content": "## Maison Beauté — AI Email Personalisation\n\nFetches yesterday's orders → classifies by category and spend tier → Claude writes personalised subject + opening → sends via email.\n\nUse case: UC2 — Personalised Email & CRM Automation\nExpected uplift: +35–45% open rates vs generic sends\nTime saved: 2–3h/day manual writing", "height": 180, "width": 440, "color": 5 },
+      "id": "note-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [100, 80]
+    }
+  ],
+  "connections": {
+    "Daily Trigger (9:00 AM)":          { "main": [[{ "node": "Fetch Yesterday's Orders", "type": "main", "index": 0 }]] },
+    "Fetch Yesterday's Orders":         { "main": [[{ "node": "Any orders?", "type": "main", "index": 0 }]] },
+    "Any orders?":                      { "main": [[{ "node": "Split into individual orders", "type": "main", "index": 0 }], []] },
+    "Split into individual orders":     { "main": [[{ "node": "Classify order by category + tier", "type": "main", "index": 0 }]] },
+    "Classify order by category + tier":{ "main": [[{ "node": "Generate personalised copy (Claude)", "type": "main", "index": 0 }]] },
+    "Generate personalised copy (Claude)": { "main": [[{ "node": "Merge AI copy + order data", "type": "main", "index": 0 }]] },
+    "Merge AI copy + order data":       { "main": [[{ "node": "Send personalised email", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": ["maison-beaute", "email-automation", "ai", "proof-of-concept"]
+}

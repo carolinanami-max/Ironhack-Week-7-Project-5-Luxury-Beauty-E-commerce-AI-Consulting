@@ -1,0 +1,13 @@
+id,name,category,price,cost,margin_pct
+SKU-001,La Crème Lumière (50ml),Skincare,285.0,68.0,76.1
+SKU-002,Absolue Soft Cream (60ml),Skincare,320.0,80.0,75.0
+SKU-003,N°5 Eau de Parfum (100ml),Fragrance,195.0,38.0,80.5
+SKU-004,Mon Paris EDP (90ml),Fragrance,145.0,30.0,79.3
+SKU-005,Rouge Allure Velvet (3.5g),Makeup,58.0,12.0,79.3
+SKU-006,Dior Forever Foundation,Makeup,72.0,15.0,79.2
+SKU-007,Kérastase Serum (50ml),Hair care,98.0,22.0,77.6
+SKU-008,Advanced Night Repair (30ml),Skincare,175.0,42.0,76.0
+SKU-009,Rénergie Multi-Lift (50ml),Skincare,155.0,36.0,76.8
+SKU-010,Hypnôse Mascara (6ml),Makeup,48.0,10.0,79.2
+SKU-011,Santal 33 EDP (100ml),Fragrance,225.0,48.0,78.7
+SKU-012,Olaplex No.3 (100ml),Hair care,38.0,9.0,76.3

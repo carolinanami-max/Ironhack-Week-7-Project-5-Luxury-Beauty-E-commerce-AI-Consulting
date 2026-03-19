@@ -1,0 +1,11 @@
+campaign_name,month,type,sent,opens,open_rate_pct,clicks,ctr_pct,conversions,conv_rate_pct,revenue_eur,unsubscribes
+Jan Welcome Series,Jan,welcome,2331,738,31.7,223,9.6,20,0.88,4970.83,8
+Valentine's Day Gifting,Feb,seasonal,1404,686,48.9,219,15.6,17,1.28,4116.23,3
+Spring Skincare Edit,Mar,product,2643,1038,39.3,245,9.3,45,1.71,7859.81,13
+Mother's Day Luxury,May,seasonal,1859,765,41.2,219,11.8,47,2.58,11388.57,11
+Summer Refresh,Jun,product,2342,983,42.0,288,12.3,24,1.06,4052.27,8
+Back to Routine,Sep,product,1911,559,29.3,162,8.5,13,0.69,2592.33,6
+Golden Hour Anti-aging,Oct,educational,2275,1107,48.7,202,8.9,40,1.79,9436.7,7
+Black Friday Preview,Nov,promotional,2359,948,40.2,285,12.1,58,2.5,12345.46,13
+Holiday Gifting Guide,Dec,seasonal,1160,377,32.5,99,8.6,14,1.24,3845.65,2
+New Year New Ritual,Dec,product,1813,908,50.1,210,11.6,31,1.72,7725.66,3

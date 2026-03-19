@@ -1,0 +1,12 @@
+{
+  "total_revenue_eur": 102060.3,
+  "total_orders": 480,
+  "avg_order_value_eur": 212.63,
+  "total_customers": 120,
+  "repeat_customers": 112,
+  "repeat_rate_pct": 93.3,
+  "overall_return_rate_pct": 14.2,
+  "chatbot_resolution_rate": 86.0,
+  "chatbot_sessions": 200,
+  "email_campaigns": 10
+}
