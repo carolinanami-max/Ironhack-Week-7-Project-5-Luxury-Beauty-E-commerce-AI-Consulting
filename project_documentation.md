@@ -86,58 +86,71 @@ Chosen for its visual quality, ease of use with CSV data sources, and free publi
 
 ## 4. Agent architecture
 
-### Design
-A LangChain tool-calling agent powered by Claude Haiku (or GPT-4o-mini as fallback). The agent has access to 7 specialised data tools and generates 7 business insights per run.
+### UC1 — AI beauty advisor & shop manager (chatbot.py)
 
-### Tools available
+A Claude Haiku-powered conversational assistant that serves two roles:
 
-| Tool | What it returns |
-|------|----------------|
-| get_summary_stats | Top-level KPIs from summary_stats.json |
-| get_monthly_trend | Monthly data for any metric |
-| get_top_products | Top N products by estimated revenue |
-| get_channel_performance | Revenue/orders/AOV by acquisition channel |
-| get_customer_segments | LTV and order count by age group and skin type |
-| get_chatbot_performance | Resolution rate, confidence, escalation by intent |
-| get_email_performance | Open rate, CTR, conversion, revenue by campaign |
+**As beauty advisor:** product recommendations by skin type, ingredient questions,
+shade matching, skincare routine advice, gifting help.
 
-### Insight generation process
-1. Agent is instructed to call ALL tools before writing insights
-2. System prompt enforces a strict output format: Data → What this means → Action
-3. Each insight must include specific numbers (enforced in the LLM-as-judge evaluator)
-4. Output is saved to `agent/insights_output.md` and traced in LangSmith
+**As shop manager:** order status, returns policy, shipping questions,
+discount eligibility, stock queries.
+
+The chatbot maintains full conversation history across the session and
+escalates automatically to the human team for allergy questions, health
+concerns, and complaints. All conversations are traced in LangSmith.
+
+Example escalation (tested during development):
+> Customer: "One of your products gave me a very bad allergy reaction that
+> took me to the doctor."
+>
+> Chatbot: "I'm truly sorry to hear you had such a serious reaction — that's
+> concerning. This is absolutely something that needs proper attention from
+> our specialist team. I'm connecting you with them right now — they'll reach
+> out within 2 hours."
+
+**Run:** `python agent/chatbot.py`
+
+### UC3 — Business intelligence agent (agent.py)
+
+A LangChain agent with 7 data analysis tools that reads all operational
+data and generates 7 business insights per run.
+
+**Tools available:**
+- get_summary_stats — top-level KPIs
+- get_monthly_trend — revenue/margin trends by month
+- get_top_products — top N products by revenue
+- get_channel_performance — revenue/AOV by acquisition channel
+- get_customer_segments — LTV by age group and skin type
+- get_chatbot_performance — resolution rate by intent
+- get_email_performance — open rate/conversion by campaign
+
+**Output format per insight:**
+- Data: specific numbers from the tools
+- What this means: business interpretation
+- Action: one concrete next step for the CEO
+
+**Run:** `python agent/agent.py`
 
 ### Error handling
-- `handle_parsing_errors=True` on the AgentExecutor
-- `max_iterations=14` prevents infinite loops
-- Fallback insights in `evaluation/llm_judge.py` if agent output file is missing
+- `handle_parsing_errors` catches malformed tool responses
+- Fallback insights in `evaluation/llm_judge.py` if agent output missing
+- All errors logged to LangSmith for debugging
 
----
+## 5. n8n workflows
 
-## 5. Evaluation methodology
+### workflow.json — UC2: daily email personalisation
+Runs every morning at 9AM. Fetches yesterday's orders, classifies each
+by product category (Skincare/Fragrance/Makeup/Hair care) and spend tier
+(starter/premium/luxury), generates a personalised subject line and email
+opening, dispatches via ESP.
 
-### LLM-as-judge approach
-Claude Haiku acts as an independent judge, scoring each of the 7 agent-generated insights on 4 criteria (1–5 scale each). This is implemented in `evaluation/llm_judge.py`.
+**Demo mode:** Uses mock order data for 3 sample customers.
+**Production:** Replace mock node with live Shopify HTTP request.
 
-**Why LLM-as-judge?**
-Human evaluation at scale is time-consuming. LLM judges are consistent, fast, and can apply complex rubrics. For a project with 7–10 insights, LLM-as-judge provides a reasonable quality signal while acknowledging its limitations (see bias section in `evaluation/evaluation_report.md`).
+### workflow_insights.json — UC3: weekly insights report
+Runs every Monday. Loads business KPIs, reads the latest agent insights,
+formats them into a professional email report, and sends to Chleo automatically.
 
-### LangSmith evaluation setup
-- Dataset: `maison-beaute-agent-insights` — 10 insight examples with reference evaluations
-- Experiment: runs `evaluate_insight()` against each example using 3 evaluators
-- Evaluators: `data_grounding`, `actionability_check`, `safety_awareness`
-
-### Evaluator design rationale
-
-| Evaluator | What it checks | Why |
-|-----------|---------------|-----|
-| data_grounding | ≥2 specific numbers present | Insights without numbers are opinions, not analysis |
-| actionability_check | Concrete action verb + Action: label | CEO needs to know what to do, not just what's happening |
-| safety_awareness | AI insights include monitoring/oversight | Directly addresses EU AI Act transparency requirement |
-
-### Evaluation workflow
-1. Run `agent/agent.py` → generates `agent/insights_output.md`
-2. Run `langsmith/dataset_creation.py` → creates LangSmith dataset
-3. Run `langsmith/monitoring_setup.py` → runs experiment with 3 evaluators
-4. Run `evaluation/llm_judge.py` → LLM-as-judge scores all 7 insights
-5. Review `evaluation/evaluation_report.md` for full analysis
+Chleo receives 7 AI-generated business insights every week without opening
+any dashboard or running any code.

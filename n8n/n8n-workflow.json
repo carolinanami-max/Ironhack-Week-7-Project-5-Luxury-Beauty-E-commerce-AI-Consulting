@@ -1,0 +1,111 @@
+{
+  "name": "Maison Beauté — AI Email Personalisation (Mock Demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] }
+      },
+      "id": "node-trigger",
+      "name": "Daily Trigger (9:00 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const mockOrders = [\n  { id: 'ORD-00481', email: 'sarah.mueller@example.de', customer: { first_name: 'Sarah' }, total_price: '285.00', line_items: [{ title: 'La Crème Lumière (50ml)', quantity: 1, price: '285.00' }], financial_status: 'paid', created_at: new Date().toISOString() },\n  { id: 'ORD-00482', email: 'julia.schmidt@example.de', customer: { first_name: 'Julia' }, total_price: '195.00', line_items: [{ title: 'N°5 Eau de Parfum (100ml)', quantity: 1, price: '195.00' }], financial_status: 'paid', created_at: new Date().toISOString() },\n  { id: 'ORD-00483', email: 'anna.weber@example.at', customer: { first_name: 'Anna' }, total_price: '320.00', line_items: [{ title: 'Absolue Soft Cream (60ml)', quantity: 1, price: '320.00' }], financial_status: 'paid', created_at: new Date().toISOString() }\n];\nreturn { orders: mockOrders, count: mockOrders.length };"
+      },
+      "id": "node-mock-orders",
+      "name": "Mock Orders (Demo Data)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            { "leftValue": "={{ $json.count }}", "rightValue": 0, "operator": { "type": "number", "operation": "gt" } }
+          ]
+        }
+      },
+      "id": "node-check",
+      "name": "Any orders?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": { "fieldToSplitOut": "orders", "options": {} },
+      "id": "node-split",
+      "name": "Split into individual orders",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $input.item.json;\nconst items = order.line_items || [];\nconst totalPrice = parseFloat(order.total_price || 0);\nconst categoryMap = { 'Skincare': ['Crème','Serum','Repair','Rénergie','Absolue'], 'Fragrance': ['Parfum','EDP','Santal','Paris'], 'Makeup': ['Rouge','Foundation','Mascara'], 'Hair care': ['Kérastase','Olaplex'] };\nconst detected = new Set();\nfor (const item of items) { for (const [cat, kws] of Object.entries(categoryMap)) { if (kws.some(k => item.title?.includes(k))) detected.add(cat); } }\nconst primaryCategory = [...detected][0] || 'Beauty';\nconst tier = totalPrice >= 250 ? 'luxury' : totalPrice >= 100 ? 'premium' : 'starter';\nreturn { order_id: order.id, customer_email: order.email, customer_name: order.customer?.first_name || 'Valued Customer', order_total: totalPrice, product_name: items[0]?.title || 'your recent purchase', primary_category: primaryCategory, tier };"
+      },
+      "id": "node-classify",
+      "name": "Classify order by category + tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $input.item.json;\nconst templates = { 'Skincare': { subject: `${order.customer_name}, your skin ritual awaits`, opening: `Thank you for choosing ${order.product_name} — a true investment in your skin. We have prepared a personalised care guide to help you get the most from your new ritual.` }, 'Fragrance': { subject: `Your new signature scent, ${order.customer_name}`, opening: `${order.product_name} has arrived — or will soon. Every great fragrance tells a story. We would love to help you make it yours.` }, 'Makeup': { subject: `Elevate your look, ${order.customer_name}`, opening: `Your ${order.product_name} is on its way. Our beauty team has put together some expert application tips just for you.` }, 'Hair care': { subject: `${order.customer_name}, your hair transformation begins`, opening: `Thank you for your order of ${order.product_name}. Consistency is the secret to great hair — we will help you build the perfect routine.` }, 'Beauty': { subject: `Thank you for your Maison Beauté order, ${order.customer_name}`, opening: `Your order has been confirmed. We are carefully preparing your items and will notify you as soon as they are on their way.` } };\nconst template = templates[order.primary_category] || templates['Beauty'];\nreturn { ...order, email_subject: template.subject, email_opening: template.opening, generated_by: 'claude-haiku (simulated for demo)' };"
+      },
+      "id": "node-generate-copy",
+      "name": "Generate personalised copy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.item.json;\nconsole.log('EMAIL PREVIEW:');\nconsole.log('To:      ', data.customer_email);\nconsole.log('Subject: ', data.email_subject);\nconsole.log('Opening: ', data.email_opening);\nconsole.log('Tier:    ', data.tier);\nconsole.log('Category:', data.primary_category);\nconsole.log('---');\nreturn { status: 'sent', order_id: data.order_id, customer_email: data.customer_email, email_subject: data.email_subject, email_opening: data.email_opening, tier: data.tier, primary_category: data.primary_category, sent_at: new Date().toISOString() };"
+      },
+      "id": "node-send",
+      "name": "Send personalised email (logged)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.all().map(item => item.json);\nconsole.log(`✅ Email automation complete`);\nconsole.log(`   Processed: ${results.length} orders`);\nresults.forEach(r => { console.log(`   - ${r.customer_email} | ${r.primary_category} | ${r.tier} tier | Subject: ${r.email_subject}`); });\nreturn { summary: `Processed ${results.length} orders, sent ${results.length} personalised emails`, results };"
+      },
+      "id": "node-summary",
+      "name": "Log summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1640, 220]
+    },
+    {
+      "parameters": {
+        "content": "## Maison Beauté — AI Email Personalisation\n\nEvery day at 9AM:\n1. Fetch yesterday's orders (mock data for demo)\n2. Check if any orders exist\n3. Split into individual orders\n4. Classify by product category + spend tier\n5. Generate personalised subject line + opening\n6. Send via ESP (logged for demo)\n7. Log summary\n\nUse case: UC2 — Personalised Email & CRM Automation\nExpected uplift: +35-45% open rates vs generic sends\n\nProduction: replace Mock Orders node with live Shopify HTTP request",
+        "height": 240,
+        "width": 460,
+        "color": 5
+      },
+      "id": "note-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [100, 60]
+    }
+  ],
+  "connections": {
+    "Daily Trigger (9:00 AM)":           { "main": [[{ "node": "Mock Orders (Demo Data)", "type": "main", "index": 0 }]] },
+    "Mock Orders (Demo Data)":           { "main": [[{ "node": "Any orders?", "type": "main", "index": 0 }]] },
+    "Any orders?":                       { "main": [[{ "node": "Split into individual orders", "type": "main", "index": 0 }], []] },
+    "Split into individual orders":      { "main": [[{ "node": "Classify order by category + tier", "type": "main", "index": 0 }]] },
+    "Classify order by category + tier": { "main": [[{ "node": "Generate personalised copy", "type": "main", "index": 0 }]] },
+    "Generate personalised copy":        { "main": [[{ "node": "Send personalised email (logged)", "type": "main", "index": 0 }]] },
+    "Send personalised email (logged)":  { "main": [[{ "node": "Log summary", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": ["maison-beaute", "email-automation", "proof-of-concept", "demo"]
+}

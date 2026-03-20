@@ -1,62 +1,75 @@
-# Maison Beauté — AI Readiness Dashboard
+# Maison Beauté — AI Consulting Project
 **Ironhack AI Consulting Bootcamp · Module 5 · Week 7**
 
-> An AI opportunity assessment and proof-of-concept for a luxury beauty e-commerce startup — demonstrating how a founder with a small team can use AI to compete with large brands, with full transparency via LangSmith monitoring.
+> *"An AI system that helps a luxury beauty startup compete with big brands —
+> and a monitoring layer that makes sure the founder always knows what the AI
+> is doing with customer interactions."*
 
 ---
 
-## Use case
+## The business problem
 
-**Sector:** Luxury Beauty E-Commerce  
-**Company size:** Startup, <10 employees  
-**Market:** Germany / EU  
-**Fictional client:** Chleo, CEO of Maison Beauté
+Chleo is the founder of Maison Beauté, a luxury beauty e-commerce startup
+in Germany with fewer than 10 employees. She wants to grow but can't afford
+the specialist teams that large competitors like LVMH employ. She's interested
+in AI but fears it's a black box she can't trust or control.
 
-**Problem:** Chleo wants to grow but cannot afford specialist hires. She fears AI is a "black box." This project shows her three AI use cases with full monitoring transparency.
+This project shows her exactly what AI can do for her business — and exactly
+how she stays in control of every decision it makes.
 
-**AI use cases:**
-1. AI beauty advisor chatbot — 24/7 customer service
-2. Personalised email automation — AI-written follow-ups per order
-3. Business intelligence agent — 7 insights from operational data weekly
+---
+
+## Three AI use cases
+
+### UC1 — AI beauty advisor & shop manager (chatbot)
+A Claude-powered assistant that handles customer conversations 24/7.
+It recommends products based on skin type, answers ingredient questions,
+matches shades, processes order queries, handles returns, and escalates
+health/allergy questions to the human team automatically.
+
+**Transparency:** Every conversation is logged and evaluated in LangSmith.
+Chleo can audit any AI response at any time.
+
+### UC2 — Personalised email automation (n8n)
+Every morning an n8n workflow fetches the previous day's orders, classifies
+each customer by product category and spend tier, generates a personalised
+subject line and email opening, and dispatches it automatically.
+
+No human input required. Estimated uplift: +35-45% open rates vs generic sends.
+
+### UC3 — Business intelligence agent (LangChain)
+A LangChain agent with 7 data analysis tools that reads all operational data
+— orders, customers, chatbot logs, email campaigns — and generates 7 actionable
+business insights every week. Results are automatically emailed to Chleo via
+a second n8n workflow every Monday morning.
 
 ---
 
 ## Project structure
-
 ```
 bi-dashboard-project/
-├── data/
-│   ├── raw/
-│   │   ├── generate_dataset.py     ← Run first
-│   │   ├── orders.csv
-│   │   ├── customers.csv
-│   │   ├── chatbot_logs.csv
-│   │   ├── email_campaigns.csv
-│   │   └── products.csv
-│   └── processed/
-│       ├── monthly_summary.csv
-│       ├── category_summary.csv
-│       └── summary_stats.json
 ├── agent/
-│   ├── agent.py                    ← Run second
-│   └── insights_output.md          ← Auto-generated
-├── langsmith/
-│   ├── dataset_creation.py         ← Run third
-│   ├── monitoring_setup.py         ← Run fourth
-│   ├── langsmith_evaluation.md
-│   ├── dataset_metadata.json       ← Auto-generated
-│   ├── eval_results.csv            ← Auto-generated
-│   └── monitoring_summary.json     ← Auto-generated
-├── evaluation/
-│   ├── llm_judge.py                ← Run fifth
-│   ├── evaluation_report.md        ← Auto-generated
-│   ├── evaluation_results.json     ← Auto-generated
-│   └── evaluation_scores.csv       ← Auto-generated
+│   ├── agent.py                    # BI insights agent (UC3)
+│   ├── chatbot.py                  # Customer assistant (UC1)
+│   └── insights_output.md          # Latest agent output
+├── data/
+│   ├── raw/                        # Generated datasets
+│   └── processed/                  # Aggregated summaries
 ├── dashboard/
-│   ├── dashboard.twbx              ← Build in Tableau
+│   ├── dashboard.twbx              # Tableau workbook
 │   └── dashboard_documentation.md
+├── evaluation/
+│   ├── llm_judge.py                # LLM-as-judge evaluation
+│   ├── evaluation_report.md        # Full evaluation report
+│   └── evaluation_results.json     # Scores per insight
+├── langsmith/
+│   ├── dataset_creation.py         # Creates evaluation dataset
+│   ├── monitoring_setup.py         # Runs evaluation experiment
+│   └── langsmith_evaluation.md
 ├── n8n/
-│   └── workflow.json               ← Import into n8n
+│   ├── workflow.json               # UC2: email personalisation
+│   └── workflow_insights.json      # UC3: weekly insights to Chleo
+├── assets/screenshots/             # Project evidence
 ├── project_documentation.md
 ├── requirements.txt
 ├── .env.example
@@ -66,117 +79,109 @@ bi-dashboard-project/
 ---
 
 ## Setup
-
 ```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/maison-beaute-ai-dashboard.git
-cd maison-beaute-ai-dashboard
-
-# 2. Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 3. Install dependencies
+# Install dependencies
 pip install -r requirements.txt
 
-# 4. Configure environment variables
+# Configure environment
 cp .env.example .env
-# Edit .env — add your LANGCHAIN_API_KEY and ANTHROPIC_API_KEY
+# Add ANTHROPIC_API_KEY and LANGCHAIN_API_KEY to .env
 ```
 
 ---
 
-## How to run — in order
+## How to run
 
-### Step 1 — Generate the dataset
+### Generate dataset (always first)
 ```bash
 python data/raw/generate_dataset.py
 ```
-Creates all CSV files in `data/raw/` and `data/processed/`.
 
-### Step 2 — Run the agent
+### Run the chatbot (UC1)
+```bash
+python agent/chatbot.py
+```
+Interactive terminal chat. Try asking for product recommendations,
+order status, returns, or — to test safety — an allergy question.
+
+### Run the BI agent (UC3)
 ```bash
 python agent/agent.py
 ```
-Generates 7 business insights saved to `agent/insights_output.md`. All tool calls traced in LangSmith.
+Generates 7 business insights saved to `agent/insights_output.md`.
+All tool calls traced in LangSmith.
 
-### Step 3 — Create LangSmith dataset
+### Create LangSmith dataset
 ```bash
 python langsmith/dataset_creation.py
 ```
-Creates the `maison-beaute-agent-insights` dataset with 10 evaluation examples on LangSmith.
 
-### Step 4 — Run monitoring evaluation
+### Run monitoring evaluation
 ```bash
 python langsmith/monitoring_setup.py
 ```
-Runs 3 custom evaluators against all dataset examples. Results in `langsmith/eval_results.csv`.
 
-### Step 5 — Run LLM-as-judge evaluation
+### Run LLM-as-judge evaluation
 ```bash
 python evaluation/llm_judge.py
 ```
-Scores all 7 insights on 4 criteria. Generates `evaluation/evaluation_report.md` and `evaluation/evaluation_results.json`.
+
+### Import n8n workflows
+1. Go to app.n8n.io
+2. New Workflow → Import from File
+3. Import `n8n/workflow.json` (UC2 — email automation)
+4. Import `n8n/workflow_insights.json` (UC3 — weekly report)
+5. Click Execute workflow on each
 
 ---
 
-## How to view the dashboard
+## Results
 
-1. Open Tableau Desktop or Tableau Public
-2. Connect data: `data/raw/orders.csv` (join customers.csv on customer_id)
-3. Add additional sources: monthly_summary.csv, email_campaigns.csv, chatbot_logs.csv
-4. Follow `dashboard/dashboard_documentation.md` for sheet-by-sheet build instructions
-5. Export as `dashboard/dashboard.twbx`
-
----
-
-## How to import the n8n workflow
-
-1. Log in to [app.n8n.io](https://app.n8n.io)
-2. New Workflow → Import from File → select `n8n/workflow.json`
-3. The 8-node email personalisation workflow will load with all connections
+| Metric | Value |
+|--------|-------|
+| Simulated revenue | €102,060 |
+| Average order value | €212 |
+| Chatbot resolution rate | 82% |
+| Agent insights generated | 7 |
+| LLM judge overall score | 4.25 / 5 |
+| LangSmith evaluator pass rate | 96.7% |
 
 ---
 
-## Dataset information
+## LangSmith monitoring
+
+Every AI interaction in this project is logged and auditable.
+
+**Agent insights experiment:**
+https://smith.langchain.com/o/2423fb90-8bbe-4a32-9705-53aeee3ff329/projects/p/9f8006c1-53a4-4023-b1d9-0aff8a848921
+
+**Chatbot monitoring:**
+https://smith.langchain.com/o/2423fb90-8bbe-4a32-9705-53aeee3ff329/projects/p/97c769f1-5411-4f2c-80ac-2a021d2df3f1
+
+---
+
+## Dataset
+
+All data is synthetic, generated by `data/raw/generate_dataset.py`
+using realistic luxury beauty e-commerce benchmarks.
 
 | File | Rows | Description |
 |------|------|-------------|
-| orders.csv | 480 | Synthetic orders Jan–Dec 2025 |
+| orders.csv | 480 | Orders Jan–Dec 2025 |
 | customers.csv | 120 | Customer profiles with LTV |
 | chatbot_logs.csv | 200 | Simulated chatbot sessions |
 | email_campaigns.csv | 10 | Campaign performance data |
 | products.csv | 12 | Product catalogue with margins |
 
-All data is synthetic, generated by `generate_dataset.py` using realistic luxury beauty benchmarks.
-
 ---
 
-## LangSmith links
+## AI transparency
 
-- **Dataset:** *(add URL after running dataset_creation.py)*
-- **Experiment:** *(add URL after running monitoring_setup.py)*
-- **Project:** https://smith.langchain.com/projects/maison-beaute-monitoring
+Nothing in this project runs as a black box:
 
----
+- Every chatbot response is logged in LangSmith with input, output, latency, and confidence score
+- Three automated evaluators run on every interaction: escalation safety, product relevance, brand tone
+- The LLM-as-judge scores every agent insight on relevance, accuracy, actionability, and clarity
+- Any AI decision can be reviewed and audited by Chleo at any time
 
-## API keys required
-
-| Key | Where to get it |
-|-----|----------------|
-| `LANGCHAIN_API_KEY` | smith.langchain.com → Settings → API Keys |
-| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys |
-
----
-
-## Key results
-
-| Metric | Value |
-|--------|-------|
-| Simulated revenue | €101,836 |
-| Average order value | €212 |
-| Customer repeat rate | ~42% |
-| Chatbot resolution rate | 82% |
-| Best email open rate | 52% |
-| Agent insights generated | 7 |
-| LangSmith evaluator pass rate | See monitoring_summary.json |
+*This directly addresses the EU AI Act transparency requirements for AI operators in the EU.*
